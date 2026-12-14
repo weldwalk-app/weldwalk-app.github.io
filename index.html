@@ -207,6 +207,7 @@ details p{margin:0;font-size:15px;color:var(--muted)}
 .tag .verdict ul.areas li.ok::before{content:"✓"} .tag .verdict ul.areas li.no::before{content:"✕"} .tag .verdict ul.areas li.wait::before{content:"…"}
 .tag .verdict ul.areas li b{white-space:nowrap}
 .tag .verdict ul.areas li small{display:block;font-size:14px;font-weight:400;opacity:.85}
+.tag .verdict ul.areas li small.cw{font-weight:700;opacity:1;margin-top:2px}
 .alert{margin-top:10px;background:var(--warn-soft);color:var(--warn);border-radius:12px;padding:10px 14px;font-size:16px;font-weight:500}
 .pkm .org{font-size:15px;color:var(--muted);margin-top:2px}
 .pkm.pend .val{color:var(--ink)}
@@ -1478,7 +1479,14 @@ function renderCard(w, fromList){
   const P = w.pkm, nA = P && P.areas ? P.areas.length : 0;
   const since = P ? pkmSince(P) : "";
   const fromTxt = since ? LL(` с ${since}`, ` from ${since}`, ` ${since} tarihinden itibaren`) : "";
-  const areaLi = (r, mark) => `<li class="${mark}">${esc(areaText(r))}${mark==="ok" && r[10] ? `<b>${LL(" — с "," — from "," — ")}${esc(r[10])}</b>` : ""}${mark==="ok" && r[9] ? `<small>${LL("протокол №","protocol No.","protokol No.")} ${esc(r[9])}</small>` : ""}</li>`;
+  /* восстановленная область у сварщика основного перечня: есть ли новое удостоверение в перечне */
+  const mainOrg = !!(P && (P.mo || w.inList));
+  const certIn = prot => (w.certs||[]).some(c => String(c.no||"").replace(/\s/g,"").startsWith(String(prot).replace(/\s/g,"")));
+  const certWarn = r => (!mainOrg || r[6]!=="pass") ? "" : r[9]
+    ? (certIn(r[9]) ? "" : LL(`Удостоверения № ${r[9]} в перечне на ${DATA.asOf} нет — проверь удостоверение на руках.`, `Certificate No. ${r[9]} is not in the list as of ${DATA.asOf} — check the certificate in hand.`, `${r[9]} No.lu sertifika ${DATA.asOf} tarihli listede yok — eldeki sertifikayı kontrol edin.`))
+    : LL(`Протокол ещё не выдан, в перечне на ${DATA.asOf} удостоверения нет — проверь удостоверение на руках.`, `No protocol yet, the certificate is not in the list as of ${DATA.asOf} — check the certificate in hand.`, `Protokol henüz verilmedi, sertifika ${DATA.asOf} tarihli listede yok — eldeki sertifikayı kontrol edin.`);
+  const areaLi = (r, mark) => { const cw = mark==="ok" ? certWarn(r) : "";
+    return `<li class="${mark}">${esc(areaText(r))}${mark==="ok" && r[10] ? `<b>${LL(" — с "," — from "," — ")}${esc(r[10])}</b>` : ""}${mark==="ok" && r[9] ? `<small>${LL("протокол №","protocol No.","protokol No.")} ${esc(r[9])}</small>` : ""}${cw ? `<small class="cw">⚠ ${esc(cw)}</small>` : ""}</li>`; };
   const attList = () => {
     if(!nA) return "";
     const bad = P.areas.filter(r => r[6]==="fail" || r[6]==="absent"), wait = P.areas.filter(r => r[6]==="ctrl" || r[6]==="pend");
@@ -3249,7 +3257,7 @@ $("#ds-restore-ok").addEventListener("click", async () => {
 });
 
 /* ---- боковое меню и экраны «Мои данные», «О приложении» ---- */
-const APP_VER = "92";
+const APP_VER = "94";
 (function(){ const card = document.getElementById("my-fields"); if(card){ card.classList.add("card"); document.getElementById("my-body").appendChild(card); } })();
 function openDrawer(){ const who = SET.name ? (UILANG!=="ru" ? ((staffOf(SET.name)||{}).lat || SET.name) : SET.name) : ""; $("#dr-who").textContent = who; $("#drawer").hidden = false; requestAnimationFrame(() => $("#drawer").classList.add("open")); }
 function closeDrawer(){ $("#drawer").classList.remove("open"); setTimeout(() => { $("#drawer").hidden = true; }, 180); }

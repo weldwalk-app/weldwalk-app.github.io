@@ -1,5 +1,5 @@
 /* WeldWalk: хранит приложение в телефоне, чтобы оно открывалось без сети. Версия меняется при каждой сборке. */
-const VERSION = "ww-92-c5522a2a";
+const VERSION = "ww-94-f22ddcf0";
 const ASSETS = ["./", "index.html", "manifest.webmanifest", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(ASSETS.map(u => new Request(u, {cache: "reload"})))));
