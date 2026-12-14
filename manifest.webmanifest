@@ -1,0 +1,27 @@
+{
+ "name": "WeldWalk",
+ "short_name": "WeldWalk",
+ "lang": "ru",
+ "description": "Чек-листы, акты и проверка сварщиков на месте работ. Работает без сети.",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#E8ECEE",
+ "theme_color": "#E8ECEE",
+ "icons": [
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}
